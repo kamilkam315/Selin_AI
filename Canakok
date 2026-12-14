@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#09251b">
+<title>Çanak Okey — Mobil Prototip</title>
+<style>
+:root{--bg:#071a13;--felt:#14583d;--felt2:#0c3929;--gold:#f5c45d;--cream:#f6f0dc;--muted:#b8cdbf;--wood:#86552e}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#183e2d,#071a13 70%);color:#fff;font:15px system-ui,Arial;min-height:100vh}
+button,input{font:inherit}button{cursor:pointer}.wrap{max-width:1000px;margin:auto;padding:12px;display:grid;gap:11px}
+header,.bar,.controls,.players,.chathead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+h1{font-size:25px;margin:0}.muted{color:var(--muted);font-size:12px}.chip{border:1px solid #ffffff35;background:#0003;border-radius:30px;padding:7px 11px;font-size:12px}
+.btn{border:1px solid #ffffff35;border-radius:10px;padding:9px 12px;background:#214b37;color:white;font-weight:650}.btn.gold{background:var(--gold);color:#352300;border-color:#ffe19a}.btn:disabled{opacity:.4}
+.table{border:7px solid #704728;border-radius:25px;background:radial-gradient(ellipse at center,var(--felt),var(--felt2) 78%);padding:12px;box-shadow:0 12px 28px #0008,inset 0 0 0 2px #c08b50;display:grid;grid-template-columns:1fr 1.4fr 1fr;grid-template-rows:auto minmax(130px,1fr) auto;gap:9px;min-height:365px}
+.seat{padding:9px;background:#0004;border:1px solid #ffffff28;border-radius:13px;text-align:center}.seat.active{border:2px solid var(--gold);box-shadow:0 0 0 1px #f5c45d55}.seat .nm{font-weight:750}.seat .detail{font-size:11px;color:var(--muted)}
+.north{grid-column:2}.west{grid-column:1;grid-row:2;align-self:center}.east{grid-column:3;grid-row:2;align-self:center}.middle{grid-column:2;grid-row:2;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:9px;text-align:center}.south{grid-column:1/4;grid-row:3;display:flex;justify-content:space-between;align-items:end;gap:8px;flex-wrap:wrap}
+.pot{font-size:clamp(24px,5vw,40px);font-weight:900;color:#ffe19a;text-shadow:0 2px 6px #000}.pot-panel{background:linear-gradient(145deg,#6d461e,#2d1b0b);border:1px solid #f6d47a;border-radius:14px;padding:10px 14px;max-width:270px;box-shadow:0 7px 18px #0008}.pot-panel[hidden]{display:none}.pot-panel b{display:block;color:#ffe39a;margin:2px 0 5px}.bowl-art{display:flex;justify-content:center}.pot small{display:block;font-size:11px;color:#fff;font-weight:500;text-shadow:none}
+.centerrow{display:flex;gap:9px;align-items:center;justify-content:center;flex-wrap:wrap}.slot{min-width:68px;min-height:76px;padding:6px;border:1px dashed #ffffff55;border-radius:10px;background:#0002;display:grid;place-items:center;font-size:11px;color:var(--muted)}
+.tile{width:37px;height:53px;border-radius:6px;background:linear-gradient(145deg,#fffef7,#e8e0c8);color:#171717;border:1px solid #b8b09d;box-shadow:0 3px 5px #0005;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;user-select:none;touch-action:pan-y;position:relative}
+.tile b{font-size:21px;line-height:1}.tile small{font-size:8px;margin-top:4px;color:#555}.red{color:#c62828}.blue{color:#1769a6}.black{color:#222}.yellow{color:#a87500}.joker{background:linear-gradient(145deg,#ffe7a4,#d49a35);color:#4b2c00}
+.tile.selected{transform:translateY(-10px);outline:3px solid var(--gold)}.rack{background:linear-gradient(130deg,#a56b3d,#5c351d);border:4px solid #c18a51;border-radius:14px;padding:10px;box-shadow:inset 0 2px 5px #fff3}
+.hand{display:flex;align-items:end;justify-content:center;gap:4px;min-height:61px;flex-wrap:wrap;touch-action:none;position:relative}.hand .tile{width:clamp(28px,5.4vw,43px);height:clamp(44px,7vw,59px);cursor:grab;touch-action:none}.hand .tile.dragging{opacity:.45;transform:translateY(-8px);outline:2px dashed var(--gold)}.hand .tile b{font-size:clamp(16px,3vw,22px)}
+.hand .tile.dragging{opacity:.35}.hand .tile.drop-target{outline:2px dashed var(--gold)}
+.controls{justify-content:center}.status{text-align:center;color:#ffe5a5;font-size:13px;min-height:19px}
+.lower{display:grid;grid-template-columns:1.2fr .8fr;gap:10px}.panel{background:#102a20;border:1px solid #ffffff20;border-radius:13px;padding:11px}.panel h3{font-size:14px;margin:0 0 8px}
+.chatlog{height:105px;overflow:auto;background:#06170f;border-radius:8px;padding:8px;font-size:12px;color:#dce9df}.chatline{margin:3px 0}.chatform{display:flex;gap:6px;margin-top:7px}.chatform input{min-width:0;flex:1;border:1px solid #ffffff35;border-radius:8px;background:#071b13;color:#fff;padding:9px}
+.rules{font-size:11px;color:var(--muted);line-height:1.45}
+@media(max-width:650px){.wrap{padding:8px}.table{grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto auto;min-height:0;padding:8px;border-width:5px;gap:7px}.north{grid-column:1/3;grid-row:1}.west{grid-column:1;grid-row:2}.east{grid-column:2;grid-row:2}.middle{grid-column:1/3;grid-row:3;min-height:125px}.south{grid-column:1/3;grid-row:4}.lower{grid-template-columns:1fr}.tile{width:32px;height:47px}.tile b{font-size:18px}}
+</style></head>
+<body><main class="wrap">
+<header><div><h1>Çanak Okey</h1><div class="muted">4 kişilik masa · mobil prototip</div></div><div class="bar"><span class="chip">🪙 Bakiye: <b id="balance">10.000</b></span><span class="chip">Masa: 1.000 çip</span><button class="btn" id="newGame">Yeni el</button></div></header>
+<section class="table">
+ <div class="seat north" id="seat1"><div class="nm">🤖 Mavi</div><div class="detail">14 taş · Robot</div></div>
+ <div class="seat west" id="seat2"><div class="nm">🤖 Yeşil</div><div class="detail">14 taş · Robot</div></div>
+ <div class="seat east" id="seat3"><div class="nm">🤖 Kırmızı</div><div class="detail">14 taş · Robot</div></div>
+ <div class="middle">
+  <div class="chip" id="turn">Sıra sende</div>
+  <div class="pot">🪙 <span id="pot">4.000</span><small>ÇANAK ÖDÜLÜ</small></div>
+  <button class="btn gold" id="potTab" type="button">🏆 Çanak</button>
+  <div class="pot-panel" id="potPanel" hidden>
+   <div class="bowl-art" aria-hidden="true">
+    <svg viewBox="0 0 180 100" width="150" height="84">
+     <defs><linearGradient id="bowlGold" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#ffe9a0"/><stop offset=".48" stop-color="#d89a27"/><stop offset="1" stop-color="#8c5010"/></linearGradient></defs>
+     <path d="M22 25 Q90 42 158 25 L143 67 Q90 94 37 67Z" fill="url(#bowlGold)" stroke="#ffe8a0" stroke-width="3"/>
+     <ellipse cx="90" cy="26" rx="68" ry="15" fill="#f8d46d" stroke="#fff0b5" stroke-width="3"/>
+     <ellipse cx="90" cy="27" rx="55" ry="9" fill="#70420e"/>
+     <g fill="#ffe38b"><circle cx="65" cy="20" r="5"/><circle cx="82" cy="16" r="5"/><circle cx="99" cy="19" r="5"/><circle cx="115" cy="22" r="5"/></g>
+     <path d="M53 75 Q90 89 127 75" fill="none" stroke="#ffe8a0" stroke-width="3"/>
+    </svg>
+   </div>
+   <b>Biriken çanak: <span id="potDetail">4.000</span> çip</b>
+   <div class="muted">Normal bitişte çanak devreder. Okey atarak bitişte tamamı kazanılır.</div>
+  </div>
+  <div class="centerrow"><div class="slot">Gösterge<div id="indicator"></div></div><div class="slot" id="stock">🂠<br><b id="stockN">-</b><br>Deste</div><div class="slot">Son atılan<div id="discard"></div></div></div>
+  <div class="status" id="status">Istakadan bir taş seçip at.</div>
+ </div>
+ <div class="south"><div class="seat active" id="seat0"><div class="nm">🙂 Sen</div><div class="detail">15 taş · Oyuncu</div></div><div class="controls"><button class="btn" id="draw">Desteden çek</button><button class="btn" id="take">Yerden al</button><button class="btn gold" id="throw" disabled>Taşı at</button></div></div>
+</section>
+<section class="rack"><div class="bar" style="margin-bottom:8px"><b>Istakan</b><span class="muted" id="rackHint">Taşları sürükleyerek sırala</span><div class="controls"><button class="btn gold" id="sort" type="button">Otomatik sırala</button></div></div><div class="hand" id="hand"></div></section>
+<section class="lower">
+ <div class="panel"><div class="chathead"><h3>💬 Masa sohbeti</h3><span class="muted">Yerel demo</span></div><div class="chatlog" id="chat"><div class="chatline">Sistem: Masaya hoş geldin.</div><div class="chatline">Mavi: İyi oyunlar!</div></div><form class="chatform" id="chatForm"><input id="message" maxlength="180" placeholder="Mesaj yaz…" autocomplete="off"><button class="btn gold">Gönder</button></form></div>
+ <div class="panel"><h3>ℹ️ Oyun bilgisi</h3><div class="rules">Çanak bu demoda dört oyuncunun masa katkısının toplamıdır. Kazanan havuzu alır. Taşları sürükleyip bırakarak ıstakada yer değiştirebilirsin. Bu dosya tek cihazda çalışan arayüz prototipidir; gerçek internet çok oyunculu bağlantısı, Facebook girişi ve sunucuda devam eden oyun henüz bağlı değildir.</div></div>
+</section></main>
+<script>
+(()=> {
+const C=['red','blue','black','yellow'],N={red:'Kırmızı',blue:'Mavi',black:'Siyah',yellow:'Sarı'};
+let ps,deck,throws,indicator,joker,turn=0,phase='discard',sel=-1,pot=4000,balance=10000,game=false,timer,handNo=1,drawnTile=null,testMode=false,testTarget=[],testFinishCount=0,dragState=null;
+const $=x=>document.getElementById(x);
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function next(t){return {c:t.c,n:t.n===13?1:t.n+1}}
+function wild(t){return t.fake||(t.c===joker.c&&t.n===joker.n)}
+function tile(t){if(!t)return '';let j=wild(t);return `<div class="tile ${t.fake||j?'joker':t.c}"><b>${t.fake?'★':j?'★':t.n}</b><small>${t.fake?'SAHTE':j?'OKEY':N[t.c]}</small></div>`}
+function sort(h){
+ h.sort((a,b)=>{
+  const af=!!a.fake,bf=!!b.fake;
+  if(af!==bf)return af?1:-1;
+  if(af&&bf)return 0;
+  return C.indexOf(a.c)-C.indexOf(b.c)||a.n-b.n;
+ });
+}
+function start(){
+ clearTimeout(timer);
+ let d=shuffle([...Array(2)].flatMap(()=>C.flatMap(c=>Array.from({length:13},(_,i)=>({c,n:i+1})))));d.push({fake:true},{fake:true});shuffle(d);
+
+ // Test için sabit gösterge: Kırmızı 12 -> gerçek okey Kırmızı 13.
+ // Gerekli perlerde bu taş bulunmadığından test eli değişmez.
+ const indIndex=d.findIndex(t=>!t.fake&&t.c==='red'&&t.n===12);
+ indicator=d.splice(indIndex,1)[0];joker=next(indicator);
+
+ const takeExact=(c,n)=>{
+  const ix=d.findIndex(t=>!t.fake&&t.c===c&&t.n===n);
+  return ix<0?null:d.splice(ix,1)[0];
+ };
+ const target=[];
+ const specs=[
+  ['yellow',1],['yellow',2],['yellow',3],['yellow',4],
+  ['red',4],['blue',4],['black',4],['yellow',4],
+  ['blue',7],['blue',8],['blue',9],
+  ['black',10],['black',11],['black',12]
+ ];
+ for(const [c,n] of specs){
+  const t=takeExact(c,n);
+  if(!t)throw new Error('Test eli oluşturulamadı: '+c+' '+n);
+  target.push(t);
+ }
+
+ // İlk iki tamamlamada normal bir fazla taş; üçüncü tamamlamada atılacak taş gerçek okey.
+ let spare=null;
+ if(testFinishCount>=2){
+  const ix=d.findIndex(t=>!t.fake&&t.c===joker.c&&t.n===joker.n);
+  if(ix>=0)spare=d.splice(ix,1)[0];
+ }else{
+  const ix=d.findIndex(t=>!t.fake&&!(t.c===joker.c&&t.n===joker.n));
+  if(ix>=0)spare=d.splice(ix,1)[0];
+ }
+ if(!spare)throw new Error('Test için atılacak fazla taş bulunamadı.');
+
+ ps=[
+  {name:'Sen',emoji:'🙂',robot:false,h:[...target,spare]},
+  {name:'Mavi',emoji:'🤖',robot:true,h:[]},
+  {name:'Yeşil',emoji:'🤖',robot:true,h:[]},
+  {name:'Kırmızı',emoji:'🤖',robot:true,h:[]}
+ ];
+ for(let p=1;p<4;p++)for(let i=0;i<14;i++)ps[p].h.push(d.pop());
+ ps.slice(1).forEach(p=>sort(p.h));
+
+ testMode=true;testTarget=target.slice();
+ deck=d;throws=[];turn=0;phase='discard';sel=-1;drawnTile=null;game=true;
+ render();
+ say(testFinishCount<2
+  ?`TEST ELİ ${testFinishCount+1}: Dizili el hazır. Fazla taşı at; normal bitiş ödülünü dene.`
+  :'TEST ELİ 3: Son atılacak taş gerçek OKEY (Kırmızı 13). Atınca çanak kırılmalı.');
+}
+function render(){
+ ps.forEach((p,i)=>{let e=$('seat'+i);e.classList.toggle('active',i===turn);e.querySelector('.detail').textContent=`${p.h.length} taş · ${p.robot?'Robot':'Oyuncu'}`});
+ $('hand').innerHTML=ps[0].h.map((t,i)=>`<div class="tile ${t.fake||wild(t)?'joker':t.c} ${sel===i?'selected':''}" data-i="${i}" role="button"><b>${t.fake||wild(t)?'★':t.n}</b><small>${t.fake?'SAHTE':wild(t)?'OKEY':N[t.c]}</small></div>`).join('');
+ const rack=$('hand');
+ rack.querySelectorAll('.tile').forEach(el=>{
+  el.addEventListener('pointerdown',e=>{
+   if(turn!==0||phase!=='discard')return;
+   e.preventDefault();
+   dragState={from:Number(el.dataset.i),to:Number(el.dataset.i),startX:e.clientX,startY:e.clientY,moved:false};
+   el.classList.add('dragging');
+  });
+ });
+ $('indicator').innerHTML=tile(indicator);$('discard').innerHTML=throws.length?tile(throws.at(-1)):'—';$('stockN').textContent=deck.length;
+ $('pot').textContent=pot.toLocaleString('tr-TR');$('potDetail').textContent=pot.toLocaleString('tr-TR');$('balance').textContent=balance.toLocaleString('tr-TR');$('turn').textContent=game?(turn===0?'Sıra sende':ps[turn].name+' oynuyor'):'El bitti';
+ $('draw').disabled=!game||turn!==0||phase!=='draw'||deck.length===0;$('take').disabled=!game||turn!==0||phase!=='draw'||!throws.length||deck.length===0;$('throw').disabled=!game||turn!==0||phase!=='discard'||sel<0;
+ $('rackHint').textContent=`${ps[0].h.length} taş · ${phase==='discard'&&turn===0?'Atmak için taş seç':'Sıra rakiplerde'}`;
+}
+function say(s){$('status').textContent=s}
+function draw(from){
+ if(turn!==0||phase!=='draw'||!game)return;
+ // Kapalı deste bittiğinde yeni taş çekilmez; el beraberlikle kapanır.
+ if(deck.length===0){say('Deste tükendi. El beraberlikle kapanıyor; yeni el dağıtılacak.');finish(false);return;}
+ let t=from?throws.pop():deck.pop();
+ if(!t){say('Alınabilecek taş kalmadı. El beraberlikle kapanıyor.');finish(false);return;}
+ drawnTile=t;
+ // Oyuncunun kendi dizdiği ıstaka sırasını koru; yeni taşı sona ekle.
+ ps[0].h.push(t);phase='discard';sel=-1;render();
+ say(from?'Yerdeki taşı aldın. İstaka dizilimin korundu.':'Desteden taş çektin. İstaka dizilimin korundu.');
+}
+function throwTile(){
+ if(sel<0||turn!==0||phase!=='discard')return;
+ const discarded=ps[0].h.splice(sel,1)[0];
+ throws.push(discarded);sel=-1;drawnTile=null;
+ if(testMode&&ps[0].h.length===14&&testTarget.every(t=>ps[0].h.includes(t))){
+  const isOkeyDiscard=!discarded.fake&&discarded.c===joker.c&&discarded.n===joker.n;
+  render();
+  if(isOkeyDiscard&&testFinishCount>=2){finish('okey');return;}
+  finish('normal');return;
+ }
+ turn=1;phase='draw';render();say('Rakipler oynuyor…');timer=setTimeout(ai,650);
+}
+function ai(){if(!game)return;let p=ps[turn];if(phase==='draw'){
+  // Deste bittiyse rakipler yerdeki son atılan taşı alır; ikisi de kalmadıysa el otomatik yenilenir.
+  let t;
+  if(deck.length===0){finish(false);return;}
+  t=throws.length&&Math.random()<.2?throws.pop():deck.pop();
+  if(!t){finish(false);return}
+  p.h.push(t);p.drawnTile=t;sort(p.h);phase='discard';render();timer=setTimeout(ai,450);return
+ }
+ let ix=0,score=Infinity;p.h.forEach((t,i)=>{let s=wild(t)?999:Math.random();p.h.forEach((u,j)=>{if(i===j||wild(u))return;if(t.c===u.c&&Math.abs(t.n-u.n)<=2)s+=3;if(t.n===u.n&&t.c!==u.c)s+=3});if(s<score){score=s;ix=i}});
+ throws.push(p.h.splice(ix,1)[0]);p.drawnTile=null;turn=(turn+1)%4;phase='draw';render();if(turn===0){say('Sıra sende. Taş çek veya yerden al.');return}timer=setTimeout(ai,650)}
+function finish(result){
+ game=false;clearTimeout(timer);
+ if(result==='normal'){
+  const tableReward=1000; // Masanın normal bitiş ödülü
+  balance+=tableReward;
+  testFinishCount++;
+  pot+=4000; // Kırılmayan çanak sonraki ele devreder; dört oyuncunun katkısı eklenir.
+  say(`Normal bitiş! +${tableReward.toLocaleString('tr-TR')} çip ana bakiyene eklendi. Çanak büyüyerek devam ediyor.`);
+  render();
+  timer=setTimeout(()=>{handNo++;start();},2200);
+ }else if(result==='okey'){
+  const wonPot=pot;
+  balance+=wonPot;
+  testFinishCount++;
+  pot=4000; // Çanak kırıldı; yeni el yeni başlangıç çanağıyla açılır.
+  testMode=false;
+  say(`ÇANAK KIRILDI! Okey atarak ${wonPot.toLocaleString('tr-TR')} çipin tamamını kazandın!`);
+  render();
+  timer=setTimeout(()=>{handNo++;start();say('Yeni el başladı. Yeni çanak oluşturuldu.');},2600);
+ }else{
+  say('Deste tükendi. El berabere; çanak sonraki ele devrediliyor…');
+  pot+=4000;
+  render();
+  timer=setTimeout(()=>{handNo++;start();},2200);
+ }
+}
+document.addEventListener('pointermove',e=>{
+ if(!dragState)return;
+ const dx=e.clientX-dragState.startX,dy=e.clientY-dragState.startY;
+ if(Math.hypot(dx,dy)>6)dragState.moved=true;
+ if(!dragState.moved)return;
+ e.preventDefault();
+ const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('#hand .tile');
+ if(target)dragState.to=Number(target.dataset.i);
+},{passive:false});
+document.addEventListener('pointerup',()=>{
+ if(!dragState)return;
+ const d=dragState;dragState=null;
+ if(d.moved&&d.from!==d.to){
+  const h=ps[0].h,[tile]=h.splice(d.from,1);
+  h.splice(d.to,0,tile);sel=d.to;
+ }else if(!d.moved){
+  sel=sel===d.from?-1:d.from;
+ }
+ render();
+});
+$('potTab').onclick=()=>{
+ const panel=$('potPanel');panel.hidden=!panel.hidden;
+};
+$('draw').onclick=()=>draw(false);$('take').onclick=()=>draw(true);$('throw').onclick=throwTile;$('newGame').onclick=()=>{start();say('Yeni el başladı.')};
+$('sort').onclick=()=>{sort(ps[0].h);sel=-1;render();say('Istakan renk ve sayı sırasına göre düzenlendi.')};
+$('chatForm').addEventListener('submit',e=>{e.preventDefault();let v=$('message').value.trim();if(!v)return;let line=document.createElement('div');line.className='chatline';line.textContent='Sen: '+v;$('chat').append(line);$('chat').scrollTop=$('chat').scrollHeight;$('message').value=''});
+start();
+})();
+</script></body></html>
