@@ -1,13 +1,13 @@
-YAML
 name: Canak Okey AAB
-
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/build.yml'
 
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - uses: actions/checkout@v4
 
@@ -22,7 +22,7 @@ jobs:
         with:
           gradle-version: '8.11.1'
 
-      - name: Android projesini hazirla
+      - name: Prepare Android
         run: |
           mkdir -p app/src/main/assets
           mkdir -p app/src/main/java/com/zenvialabs/canakokey
@@ -31,13 +31,11 @@ jobs:
           from pathlib import Path
           import shutil
           for p in Path('.').iterdir():
-              if p.is_file():
-                  s = p.read_text(errors='ignore')
-                  if '<!doctype html>' in s.lower():
-                      shutil.copyfile(p, 'app/src/main/assets/index.html')
-                      break
+              if p.is_file() and '<!doctype html>' in p.read_text(errors='ignore').lower():
+                  shutil.copyfile(p, 'app/src/main/assets/index.html')
+                  break
           else:
-              raise SystemExit('HTML bulunamadi')
+              raise SystemExit('HTML file not found')
           PY
 
           cat > settings.gradle <<'EOF'
@@ -78,12 +76,10 @@ jobs:
           cat > app/src/main/AndroidManifest.xml <<'EOF'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <application
-                  android:label="Çanak Okey"
+                  android:label="Canak Okey"
                   android:theme="@android:style/Theme.Material.NoActionBar"
                   android:allowBackup="false">
-                  <activity
-                      android:name=".MainActivity"
-                      android:exported="true">
+                  <activity android:name=".MainActivity" android:exported="true">
                       <intent-filter>
                           <action android:name="android.intent.action.MAIN"/>
                           <category android:name="android.intent.category.LAUNCHER"/>
@@ -113,13 +109,13 @@ jobs:
           }
           EOF
 
-      - name: Android SDK
+      - name: Install SDK
         run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
 
-      - name: AAB olustur
+      - name: Build AAB
         run: gradle :app:bundleRelease
 
-      - name: AAB indirilebilir yap
+      - name: Upload AAB
         uses: actions/upload-artifact@v4
         with:
           name: Canak-Okey-AAB
